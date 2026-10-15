@@ -8,7 +8,7 @@
 
 | Nome completo | Matrícula | Usuário no GitHub | Responsabilidade nesta sprint |
 | ----------------------------|-------------|----------------|-----------------------|
-| [Gabriel Menezes de Araújo] | [241020803] | [@bielzinmene] | Cadastro de estudante |
+| Gabriel Menezes de Araújo | 241020803 | @bielzinmene | Cadastro de estudante |
 | [Integrante 2] | [Matrícula] | [@usuário] | [Funcionalidade] |
 | [Integrante 3] | [Matrícula] | [@usuário] | [Funcionalidade] |
 | [Integrante 4] | [Matrícula] | [@usuário] | [Funcionalidade] |
