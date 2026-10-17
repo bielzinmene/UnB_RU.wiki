@@ -7,8 +7,10 @@
 | Integrante | Matrícula | GitHub | Papel |
 | --- | --- | --- | --- |
 | Gabriel Menezes de Araújo | 241020803 | @bielzinmene | Product Owner; especificação de cadastro e outras histórias BDD |
-| Erica Tawany | A confirmar | A confirmar | Scrum Master |
-| Demais três integrantes | A confirmar | A confirmar | A confirmar |
+| Erica Tawany Neres dos Anjos | 241020788 | A confirmar | Scrum Master |
+| Danilo Alves Ribeiro | 242003754 | A confirmar | Responsabilidade a confirmar |
+| Ian Pereira Silva | 241024286 | A confirmar | Responsabilidade a confirmar |
+| Fernanda Marques Pereira | 222024560 | A confirmar | Responsabilidade a confirmar |
 
 ## Entrega BDD
 
