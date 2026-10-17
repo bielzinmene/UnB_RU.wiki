@@ -1,4 +1,4 @@
-# Sprint 1 — primeira etapa
+# Grupo 6 — Sprint 1, primeira etapa
 
 **Entrega:** 16/10/2026 · **Fork:** [bielzinmene/UnB_RU](https://github.com/bielzinmene/UnB_RU) · **Branch:** [`sprint-1`](https://github.com/bielzinmene/UnB_RU/tree/sprint-1)
 
