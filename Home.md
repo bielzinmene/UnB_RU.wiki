@@ -14,7 +14,7 @@
 
 ## Entrega BDD
 
-A branch `sprint-1` contém 16 arquivos `.feature` em português, referentes às histórias [#1–#12](https://github.com/neatzzy/UnB_RU/issues) e às bônus #14–#17. São especificações de aceitação; a aplicação Rails e os passos Cucumber ainda não foram implementados nesta etapa. Os arquivos passaram pelo parser oficial de Gherkin (139 cenários após expansão dos esquemas). As regras de negócio aparecem nos cenários, não em blocos isolados de `Regras:`.
+Reunimos na `sprint-1` os cenários das histórias [1 a 12](https://github.com/neatzzy/UnB_RU/issues) e das quatro histórias bônus do FastPass (14 a 17). São 16 arquivos `.feature`. Depois de ajustar os cenários para mostrar as regras nos passos `Dado`, `Quando` e `Então`, conferimos todos com o parser Gherkin. A implementação da aplicação e dos passos Cucumber fica para a próxima etapa.
 
 | Issue | Funcionalidade | Regras e comportamentos especificados | Responsável / pontos |
 | --- | --- | --- | --- |
@@ -39,4 +39,6 @@ A branch `sprint-1` contém 16 arquivos `.feature` em português, referentes às
 
 ## Colaboração e uso de IA
 
-Usamos branches de funcionalidade/correção, commits no estilo Conventional Commits (`feat:`, `test:`, `fix:`, `docs:`) e PRs para `sprint-1`. O [PR #5](https://github.com/bielzinmene/UnB_RU/pull/5) reuniu as especificações. Gabriel usou o ChatGPT/Codex para estruturar a Wiki, discutir regras e cenários e verificar a sintaxe Gherkin; o grupo definiu as regras de negócio. Outros usos individuais de IA devem ser completados pelos respectivos integrantes.
+Cada contribuição foi feita em uma branch e reunida na `sprint-1` por pull request. Nos commits, usamos prefixos como `feat:`, `test:`, `fix:` e `docs:`. O [PR #5](https://github.com/bielzinmene/UnB_RU/pull/5) juntou os cenários que ainda estavam separados.
+
+Gabriel usou o ChatGPT/Codex para organizar esta Wiki, discutir exemplos de cenários e conferir a sintaxe Gherkin. As regras de negócio foram decididas pelo grupo. Se outros integrantes usaram IA, cada um deve registrar aqui como usou e como conferiu o resultado.
