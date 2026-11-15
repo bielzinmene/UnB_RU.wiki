@@ -10,6 +10,8 @@
 
 **Implementação: Fernanda.** O estudante autenticado consulta saldo, recarrega por PIX ou cartão, acompanha recargas e refeições no extrato e exporta seus próprios registros em PDF. Valores, dados de pagamento e limite de saldo são validados. Uma conta não pode consultar dados de outra.
 
+Veja as [regras completas do saldo do estudante](Saldo-do-estudante), incluindo grupos de pagamento, simulação de recarga, vencimento do PIX e integração com a catraca.
+
 ## Cardápio — #10
 
 **Implementação: Gabriel.** `/cardapio` mostra as refeições do dia inteiro, mesmo fora do horário de uma refeição. Se não houver cardápio cadastrado para o dia, a aplicação usa a programação semanal. O seed cria cardápios para os próximos 30 dias a partir de `cardapio.json`; depois, a programação semanal continua disponível.
