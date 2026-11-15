@@ -38,4 +38,4 @@ A tabela indica a implementação principal observada nos commits; os cenários 
 
 ## Uso de IA
 
-Gabriel usou ChatGPT/Codex para apoiar implementação, testes e documentação de identidade, portal, cardápio e FastPass. As regras do FastPass foram discutidas com ele; o código foi conferido com Cucumber, RSpec, RuboCop, Brakeman e CI. Os demais integrantes devem registrar aqui seus usos e formas de verificação, caso tenham usado IA.
+Gabriel usou ChatGPT/Codex para apoiar implementação, testes e documentação de identidade, portal, cardápio e FastPass. Também para organizar a WIKI. As regras do FastPass foram discutidas com IA; o código foi conferido com Cucumber, RSpec, RuboCop, Brakeman e CI. Os demais integrantes devem registrar aqui seus usos e formas de verificação, caso tenham usado IA.
