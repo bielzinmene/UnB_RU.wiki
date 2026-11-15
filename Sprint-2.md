@@ -34,7 +34,7 @@ A tabela indica a implementação principal observada nos commits; os cenários 
 - [Kanban](https://github.com/users/bielzinmene/projects/1/views/1): Backlog, Doing, Done e Accepted.
 - Após revisão final, o grupo deve criar a release a partir de `sprint-2` e abrir o PR para `main` no [repositório principal](https://github.com/neatzzy/UnB_RU).
 
-**Pontos e velocity:** estimativa em escala Fibonacci (3, 5 e 8), feita após a implementação pela complexidade relativa das regras, integrações e testes. Total das 16 histórias implementadas na `sprint-2`: **75 pontos**. Assim, a velocity técnica estimada da Sprint 2 é **75 pontos**. O grupo deve validar as estimativas e o aceite das histórias; a velocity final só inclui histórias aceitas.
+**Pontos e velocity:** estimativa em escala Fibonacci (3, 5 e 8), feita após a implementação pela complexidade relativa das regras, integrações e testes. Total das 16 histórias implementadas na `sprint-2`: **75 pontos**. Assim, a velocity técnica estimada da Sprint 2 é **75 pontos**.
 
 ## Uso de IA
 
