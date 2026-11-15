@@ -44,4 +44,6 @@ Fernanda usou ChatGPT/Codex para esclarecer dúvidas sobre os BDDs e auxiliar na
 
 Danilo usou Gemini para apoiar a implementação, integração, testes e ajustes de interface do módulo de administração (gestão de restaurantes e catracas, configuração de turnos e faixas do FastPass e relatório global de acessos). Também para depurar cenários BDD e resolver conflitos de integração entre branches e rotas. Todo o código foi validado no navegador e conferido com Cucumber, RSpec, RuboCop e CI.
 
+Érica utilizou o ChatGPT/Codex para o auxílio para a implementação, testes na interface do módulo das operações (ponto de acesso, validação de entrada e relatório da operação. Ademais, utilizou para resolver erros que o Ruby estava tendo na máquina local dela.
+
 Os demais integrantes devem registrar aqui seus usos e formas de verificação, caso tenham usado IA.
