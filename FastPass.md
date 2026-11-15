@@ -6,7 +6,7 @@ O FastPass organiza entradas por faixas de horário. A inscrição é gratuita. 
 
 ## #17 Turnos e faixas
 
-**Implementação: Danilo; Gabriel concluiu a tela e seus testes.** O administrador configura turnos por data e faixas dentro deles. Faixas sobrepostas, fora do turno ou com horários inválidos são recusadas. Intervalos sem FastPass são permitidos. [PR #7](https://github.com/bielzinmene/UnB_RU/pull/7).
+**Implementação: Danilo; Gabriel concluiu a tela e seus testes.** Implementei a modelagem, os serviços e os cenários BDD para criação de turnos por data e tipo de refeição, bem como o cadastro de faixas de horário internas. O sistema valida horários e bloqueia faixas sobrepostas, fora do intervalo do turno ou duplicadas, permitindo intervalos sem FastPass e restringindo a gestão ao administrador. [PR #7](https://github.com/bielzinmene/UnB_RU/pull/7).
 
 ## #14 Inscrição
 
