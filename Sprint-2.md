@@ -42,4 +42,6 @@ Gabriel usou ChatGPT/Codex para apoiar implementação, testes e documentação 
 
 Fernanda usou ChatGPT/Codex para esclarecer dúvidas sobre os BDDs e auxiliar na escrita e revisão do código, dos testes e da [documentação do saldo do estudante](Saldo-do-estudante). Desenvolveu por etapas no VS Code, acompanhou as explicações e conferiu os resultados no console, no navegador, no RSpec e no Cucumber.
 
+Danilo usou Gemini para apoiar a implementação, integração, testes e ajustes de interface do módulo de administração (gestão de restaurantes e catracas, configuração de turnos e faixas do FastPass e relatório global de acessos). Também para depurar cenários BDD e resolver conflitos de integração entre branches e rotas. Todo o código foi validado no navegador e conferido com Cucumber, RSpec, RuboCop e CI.
+
 Os demais integrantes devem registrar aqui seus usos e formas de verificação, caso tenham usado IA.
