@@ -4,6 +4,20 @@
 
 Esta página reúne a refatoração e a documentação da Sprint 3. **A seção da Pessoa 1 está pronta; as partes dos demais integrantes e as métricas da versão integrada ainda serão acrescentadas.** O trabalho de identidade e portal está no [PR #12](https://github.com/bielzinmene/UnB_RU/pull/12), com destino a `integrate/sprint-3`.
 
+## Frentes de trabalho e responsáveis
+
+Na divisão do projeto, “Pessoa 1” a “Pessoa 5” identificam **frentes de funcionalidades**, não necessariamente cinco integrantes diferentes.
+
+| Frente | Funcionalidades implementadas | Integrante responsável |
+| --- | --- | --- |
+| Pessoa 1 — Identidade e portal | Cadastro e login do estudante, autenticação do funcionário, permissões, portal e cardápio do dia. | Gabriel Menezes de Araújo |
+| Pessoa 2 — Saldo do estudante | Recarga, extrato, histórico de refeições e PDF do estudante. | Fernanda Marques Pereira |
+| Pessoa 3 — Operação da catraca | Pontos de acesso, validação da entrada, histórico local e PDF da operação. | Erica Tawany Neres dos Anjos |
+| Pessoa 4 — Administração | Restaurantes e catracas, turnos e faixas do FastPass e relatório global de acessos. | Danilo Alves Ribeiro |
+| Pessoa 5 — FastPass do estudante | Inscrição única, resultado e notificação, e regras da entrada FastPass. | Gabriel Menezes de Araújo |
+
+Gabriel assumiu as frentes 1 e 5. A atribuição acima segue os registros de implementação da [Sprint 2](Sprint-2); ela não substitui os créditos de revisão e integração feitos em conjunto.
+
 ## Pessoa 1 — Gabriel: identidade e portal
 
 ### Escopo e fluxo
@@ -68,7 +82,7 @@ O maior ABC após a refatoração ficou abaixo de 20. A cobertura medida pelo Si
 | `User` | 100% |
 | `Refeicao` | 93,33% |
 
-O concern `GerenciaSessao` e o serviço `CardapioSemanal` tiveram 100% de cobertura de linhas. A cobertura **geral** da aplicação foi 79,30% de linhas e 71,72% de ramos, pois inclui código dos outros módulos; não representa a cobertura individual exigida para esta parte.
+O concern `GerenciaSessao` e o serviço `CardapioSemanal` tiveram 100% de cobertura de linhas. A medição de todas as frentes aparece na seção [Cobertura de testes](#cobertura-de-testes).
 
 ### Verificação e documentação
 
@@ -85,6 +99,33 @@ A recuperação do cardápio cobre falha na consulta feita por esse fluxo. Uma i
 ### Uso de IA
 
 Gabriel usou ChatGPT/Codex para discutir os novos cenários, apoiar a refatoração, revisar testes, analisar métricas e preparar esta documentação. Conferiu os resultados no código, no RSpec, no Cucumber, no RubyCritic, no RuboCop e no CI; as decisões sobre os fluxos foram discutidas antes da implementação.
+
+## Cobertura de testes
+
+Medição local do **RSpec completo** com SimpleCov, em 1º de dezembro de 2026, na branch `feat/bdds-consolidados`, commit `c85606f` (o commit seguinte, `bded9b4`, alterou somente dependências). Os 116 exemplos passaram. O cálculo de cada frente soma as linhas ou os ramos cobertos de seus arquivos e divide pelo total de linhas ou ramos desses mesmos arquivos; portanto, é uma média ponderada pelo tamanho do código. Cada arquivo foi atribuído à sua frente principal, sem contagem dupla.
+
+| Escopo | Linhas cobertas | Cobertura de linhas | Ramos cobertos | Cobertura de ramos |
+| --- | ---: | ---: | ---: | ---: |
+| Pessoa 1 — Identidade e portal | 175/177 | **98,87%** | 50/56 | 89,29% |
+| Pessoa 2 — Saldo do estudante | 223/243 | **91,77%** | 67/82 | 81,71% |
+| Pessoa 3 — Operação da catraca | 118/253 | **46,64%** | 33/69 | 47,83% |
+| Pessoa 4 — Administração | 134/162 | **82,72%** | 30/49 | 61,22% |
+| Pessoa 5 — FastPass do estudante | 76/81 | **93,83%** | 28/34 | 82,35% |
+| **Sistema — arquivos medidos pelo SimpleCov** | **728/918** | **79,30%** | **208/290** | **71,72%** |
+
+O total do sistema inclui também `ApplicationRecord` (2/2 linhas), que é arquivo base do Rails e não foi atribuído a uma frente. `ValidarEntrada`, usado tanto na entrada comum quanto no FastPass, foi contado na Pessoa 3 por fazer parte do fluxo da catraca; a Pessoa 5 também alterou suas regras. A configuração atual do SimpleCov mede `app/controllers`, `app/models` e `app/services`; **jobs e views não entram nesses percentuais**. Arquivos dessas três pastas que não foram carregados pelo RSpec entram com **0%**. Isso indica falta de execução na suíte RSpec, mesmo quando um fluxo também é exercitado pelo Cucumber.
+
+O critério da Sprint 3 é **mais de 90% em cada controller e model**, e não apenas na média da frente. Na medição atual, os arquivos dessas categorias que ainda não atingem esse valor são:
+
+| Frente | Controllers e models com cobertura de linhas de até 90% |
+| --- | --- |
+| Pessoa 1 | Nenhum. |
+| Pessoa 2 | `RecargasController` — 78,12%. |
+| Pessoa 3 | `HistoricosLocaisController` — 0%; `OperacoesController` — 77,78%; `PontosAcessoController` — 0%; `RelatoriosOperacaoController` — 0%; `ValidacoesController` — 86,67%; `Acesso` — 88,24%. |
+| Pessoa 4 | `CatracasController` — 0%; `FaixasFastpassController` — 87,50%; `RestaurantesController` — 75%; `TurnosFastpassController` — 55,56%. |
+| Pessoa 5 | `ResultadosFastpassController` — 85,71%. |
+
+Esses números retratam **a branch da Pessoa 1 antes da integração das refatorações e dos testes das outras frentes**. Depois que os PRs da Sprint 3 forem integrados, o grupo deve executar novamente `bundle exec rspec`, consultar `coverage/index.html` e atualizar esta tabela com os resultados da branch `sprint-3`.
 
 ## Partes dos demais integrantes
 
