@@ -14,7 +14,7 @@ Na divisão do projeto, “Pessoa 1” a “Pessoa 5” identificam **frentes de
 | Pessoa 2 — Saldo do estudante | Recarga, extrato, histórico de refeições e PDF do estudante. | Fernanda Marques Pereira |
 | Pessoa 3 — Operação da catraca | Pontos de acesso, validação da entrada, histórico local e PDF da operação. | Erica Tawany Neres dos Anjos |
 | Pessoa 4 — Administração | Restaurantes e catracas, turnos e faixas do FastPass e relatório global de acessos. | Danilo Alves Ribeiro |
-| Pessoa 5 — FastPass do estudante | Inscrição única, resultado e notificação, e regras da entrada FastPass. | Gabriel Menezes de Araújo |
+| Pessoa 5 — FastPass do estudante | Inscrição única, resultado e notificação, e regras da entrada FastPass. | Ian |
 
 Gabriel assumiu as frentes 1 e 5. A atribuição acima segue os registros de implementação da [Sprint 2](Sprint-2); ela não substitui os créditos de revisão e integração feitos em conjunto.
 
