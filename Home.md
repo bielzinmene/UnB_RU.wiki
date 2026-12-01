@@ -18,6 +18,7 @@ Projeto de Engenharia de Software da UnB (2026.2). Aplicação Rails para estuda
 
 - [Sprint 1](Sprint-1): especificação BDD.
 - [Sprint 2](Sprint-2): histórias, responsáveis, processo e entrega.
+- [Sprint 3](Sprint-3): refatoração, BDDs revisados, métricas e documentação; seção da Pessoa 1 publicada.
 - [Estudante e cardápio](Estudante-e-cardapio): cadastro, saldo, extrato, PDF e cardápio.
 - [Saldo do estudante](Saldo-do-estudante): regras detalhadas da implementação de Fernanda.
 - [Operação e administração](Operacao-e-administracao): funcionários, catracas, restaurantes e relatórios.
