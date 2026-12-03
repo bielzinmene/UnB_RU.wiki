@@ -207,10 +207,6 @@ Na branch do PR, passaram **172 exemplos RSpec** e **160 cenários / 1094 passos
 
 O limite de complexidade ciclomática foi medido com o cop `Metrics/CyclomaticComplexity` do RuboCop. A gem do Saikuro (`metric_fu-Saikuro`) foi adicionada ao projeto, mas não executa no Ruby 3.4, porque depende de `RubyToken` e `RubyLex`, removidos do IRB. O cop do RuboCop usa a mesma definição: um ponto por método, mais um para cada desvio (`if`, `unless`, `&&`, `||`, `case`, `rescue`).
 
-### Uso de IA
-
-Erica usou o Claude (Claude Code) para medir as métricas antes e depois, comparar duas versões da refatoração e combinar o melhor de cada uma, escrever specs de caminho feliz e triste e revisar a documentação RDoc. Conferiu os resultados no RubyMine, no RSpec, no Cucumber, no RubyCritic, no RuboCop e no CI.
-
 ## Cobertura de testes
 
 Medição local do **RSpec completo** com SimpleCov, em 1º de dezembro de 2026, na branch `feat/bdds-consolidados`, commit `c85606f` (o commit seguinte, `bded9b4`, alterou somente dependências). Os 116 exemplos passaram. O cálculo de cada frente soma as linhas ou os ramos cobertos de seus arquivos e divide pelo total de linhas ou ramos desses mesmos arquivos; portanto, é uma média ponderada pelo tamanho do código. Cada arquivo foi atribuído à sua frente principal, sem contagem dupla.
@@ -237,6 +233,10 @@ O critério da Sprint 3 é **mais de 90% em cada controller e model**, e não ap
 | Pessoa 5 | `ResultadosFastpassController` — 85,71%. |
 
 Esses números retratam **a branch da Pessoa 1 antes da integração das refatorações e dos testes das outras frentes**. Depois que os PRs da Sprint 3 forem integrados, o grupo deve executar novamente `bundle exec rspec`, consultar `coverage/index.html` e atualizar esta tabela com os resultados da branch `sprint-3`.
+
+### Uso de IA
+
+Erica usou o Claude (Claude Code) para medir as métricas antes e depois, comparar duas versões da refatoração e combinar o melhor de cada uma, escrever specs de caminho feliz e triste e revisar a documentação RDoc e no auxílio para escrever a Wiki.
 
 ## Partes dos demais integrantes
 
