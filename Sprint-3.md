@@ -98,6 +98,140 @@ A recuperação do cardápio cobre falha na consulta feita por esse fluxo. Uma i
 
 Gabriel usou ChatGPT/Codex para discutir os novos cenários, apoiar a refatoração, revisar testes, analisar métricas e preparar esta documentação. Conferiu os resultados no código, no RSpec, no Cucumber, no RubyCritic, no RuboCop e no CI; as decisões sobre os fluxos foram discutidas antes da implementação.
 
+## Pessoa 2 — Fernanda: saldo do estudante
+
+### Escopo e fluxo
+
+Esta parte cobre recarga por PIX e cartão, extrato de recargas, histórico de refeições e exportação do PDF do estudante.
+
+`RecargasController` recebe os dados do formulário e chama `SolicitarRecarga`. O serviço confere o valor, a forma de pagamento, os dados do cartão, o perfil do estudante e o limite de saldo. A criação da recarga e a alteração do saldo ficam dentro de `usuario.with_lock`, na mesma transação.
+
+No PIX, a recarga começa pendente, com código de demonstração e prazo de dez minutos. `Recarga` agenda `CancelarPixExpiradosJob`, que chama o serviço de cancelamento. `ConfirmarRecargaPix` também verifica o vencimento antes de creditar o saldo e impede que uma confirmação repetida adicione créditos novamente. No cartão, a aprovação é simulada. `DadosDoCartao` valida número, CPF, nome, validade e CVV em um objeto temporário, sem gravar esses dados no banco. Não há cobrança real nem consulta ao limite bancário.
+
+`ExtratoDoEstudante` consulta as recargas confirmadas e os consumos do estudante, dos mais recentes aos mais antigos. Os consumos são registrados pelo fluxo da catraca usando `RegistrarConsumo`; ao abrir novamente o extrato, esses registros são consultados. `ExtratosController` apresenta os dados em HTML ou chama `GerarPdfDoExtrato`, que usa a fonte compartilhada `FontePdf`.
+
+Os arquivos centrais são `app/controllers/recargas_controller.rb`, `app/controllers/extratos_controller.rb`, `app/models/dados_do_cartao.rb`, `app/models/recarga.rb`, `app/services/solicitar_recarga.rb`, `app/services/confirmar_recarga_pix.rb`, `app/services/extrato_do_estudante.rb`, `app/services/gerar_pdf_do_extrato.rb`, `app/services/valor_da_recarga.rb`, `app/services/cancelar_pix_expirados.rb` e `app/jobs/cancelar_pix_expirados_job.rb`. O [PR #15](https://github.com/bielzinmene/UnB_RU/pull/15/files), com destino a `integrate/sprint-3`, reúne as alterações e as evidências.
+
+### O que foi refatorado
+
+| Ponto | Antes | Depois |
+| --- | --- | --- |
+| Solicitação de recarga | `SolicitarRecarga.executar` reunia validações, limite, criação do PIX e crédito do cartão. | Separação das validações, da preparação dos atributos e da criação da recarga. |
+| Confirmação do PIX | Um método verificava o pagamento, o vencimento e o saldo, além de confirmar ou cancelar. | Separação em processamento, validações, cancelamento e confirmação. |
+| Validação do cartão | Os métodos de número e CPF misturavam formato, cálculo e mensagem de erro. | Extração dos métodos de formato, cálculo de Luhn e dígitos verificadores do CPF. |
+| Controller de recargas | `create` selecionava os campos, chamava o serviço e escolhia a mensagem. | Extração de `parametros_recarga`, `parametros_cartao` e `mensagem_da_recarga`. |
+| Controller do extrato | `show` verificava a matrícula, consultava os registros e enviava o PDF. | Extração de `outra_matricula?`, `recusar_outra_matricula` e `enviar_pdf`. |
+| PDF do estudante | Um método montava todo o documento e repetia a estrutura das seções. | Separação de cabeçalho, identificação, seções, linhas e numeração. Um método comum escreve as seções de recargas e refeições. |
+| Documentação | Métodos sem descrição de argumentos, retorno ou efeitos. | Comentários RDoc acrescentados aos métodos dos arquivos revisados. |
+
+As regras foram mantidas: recarga positiva, saldo máximo de R$500, bloqueio de recarga para isentos, prazo do PIX e acesso somente aos dados do estudante autenticado. Chegar exatamente a R$500 é permitido; ultrapassar esse valor é recusado.
+
+No PIX vencido, o cancelamento continua sendo salvo antes de lançar a recusa fora da transação, evitando desfazer o cancelamento. As alterações da operação da catraca em `RegistrarConsumo`, `Consumo` e `FontePdf` foram preservadas.
+
+### Revisão dos BDDs
+
+Na apresentação, a professora pediu a revisão dos caminhos felizes e tristes. Embora o enunciado original pedisse preservar as features, essa orientação posterior foi a razão dos ajustes.
+
+Os cenários receberam as tags `@feliz` e `@triste`. Na recarga, foi retirada a afirmação de consulta ao limite bancário, “cadastro do cartão” passou a ser “solicitação de recarga” e o vencimento passou a descrever explicitamente o relógio chegando às 10:10. Também foram acrescentadas verificações de manutenção do saldo nas recusas e enquanto o PIX está pendente. Os passos foram ajustados, retirando a preparação duplicada do formulário do cartão.
+
+Nos arquivos de extrato e PDF, foram acrescentadas somente as tags.
+
+| Feature | Caminho feliz ou comportamento esperado | Caminho triste ou proteção |
+| --- | --- | --- |
+| `recarga_de_saldo.feature` | Confirmar PIX; aprovar cartão em demonstração; aceitar saldo final exatamente em R$500. | Recusar valor inválido, cartão inválido ou incompleto, acesso sem autenticação e recarga de isento; cancelar PIX vencido. |
+| `extrato-e-historico.feature` | Mostrar registros em ordem; informar ausência de movimentações. | Recusar consulta sem autenticação. |
+| `exportacao_pdf_historico_estudante.feature` | Exportar os dados do estudante; gerar PDF com somente recargas ou somente refeições. | Recusar exportação sem registros, sem autenticação ou de dados de outro estudante. |
+
+Passaram os **30 cenários desta parte**: 20 de recarga, 3 de extrato e 7 de PDF.
+
+Foram acrescentados cinco testes HTTP em `spec/requests/recargas_fluxos_spec.rb`:
+
+| Caminho feliz ou comportamento esperado | Caminho triste ou proteção |
+| --- | --- |
+| Abrir o formulário; consultar a própria recarga; confirmar PIX; aprovar cartão em demonstração. | Cancelar PIX vencido ao abrir as páginas; recusar confirmação vencida; impedir crédito duplicado ao confirmar novamente. |
+
+### Medidas antes e depois
+
+Medições locais sobre os arquivos da Pessoa 2, comparando o commit `a0e68fa`, base da branch, com os arquivos refatorados do [PR #15](https://github.com/bielzinmene/UnB_RU/pull/15).
+
+O ABC foi calculado com a mesma ferramenta nas duas versões. A tabela mostra o maior ABC por método de cada arquivo, incluindo métodos privados e os métodos extraídos.
+
+| Arquivo | ABC antes | ABC depois |
+| --- | ---: | ---: |
+| `AreaEstudanteController` | 4,47 | 4,47 |
+| `RecargasController` | 22,05 | 14,59 |
+| `ExtratosController` | 20,78 | 11,58 |
+| `DadosDoCartao` | 29,27 | 11,87 |
+| `Recarga` | 5,83 | 5,83 |
+| `Consumo` | 6,40 | 6,40 |
+| `SolicitarRecarga` | 49,86 | 13,49 |
+| `ConfirmarRecargaPix` | 31,84 | 8,25 |
+| `RegistrarConsumo` | 11,09 | 11,09 |
+| `CancelarPixExpirados` | 5,00 | 5,00 |
+| `ValorDaRecarga` | 15,94 | 15,94 |
+| `ExtratoDoEstudante` | 7,62 | 7,62 |
+| `GerarPdfDoExtrato` | 49,99 | 10,00 |
+| `CancelarPixExpiradosJob` | 1,00 | 1,00 |
+
+Os seis arquivos com métodos que atingiam ou ultrapassavam 20 foram refatorados. Todos os métodos medidos ficaram abaixo do limite. Os arquivos que já atendiam ao critério foram mantidos; alguns receberam somente documentação.
+
+| Medida | Antes | Depois |
+| --- | ---: | ---: |
+| Arquivos com métodos de ABC ≥ 20 | 6 | 0 |
+| Maior ABC do escopo | 49,99 | 15,94 |
+| RSpec completo | 172 exemplos, 0 falhas | 177 exemplos, 0 falhas |
+| Cobertura do `RecargasController`, antes e depois dos testes adicionais | 80,56% | 100% |
+
+A cobertura de linhas por controller/model conferido ficou acima de 90%:
+
+| Arquivo | Cobertura final |
+| --- | ---: |
+| `AreaEstudanteController` | 100% |
+| `RecargasController` | 100% |
+| `ExtratosController` | 100% |
+| `DadosDoCartao` | 100% |
+| `Recarga` | 100% |
+| `Consumo` | 100% |
+| `User`, compartilhado com outras partes | 100% |
+
+Na execução completa local, a cobertura geral foi de **991/1038 linhas (95,47%)** e **233/282 ramos (82,62%)**. Esses valores correspondem à versão testada da branch da Pessoa 2, não a uma nova medição da integração final do grupo.
+
+O SimpleCov passou a usar somente `cover`, removendo a chamada descontinuada e repetida de `track_files`. A pasta `jobs` foi incluída. Como a configuração e o código mudaram, o percentual geral anterior de 94,27% não foi usado como comparação direta de melhora.
+
+### Verificação e documentação
+
+```bash
+bundle exec rspec
+bundle exec cucumber --publish-quiet --format progress
+bundle exec ruby script/medir_abc_saldo.rb
+bundle exec ruby script/comparar_abc_saldo.rb
+bundle exec rubocop
+bin/rails zeitwerk:check
+git diff --check
+```
+
+Na versão local enviada ao PR, passaram **177 exemplos RSpec** e **160 cenários / 1108 passos Cucumber**. O RuboCop analisou **142 arquivos sem apontamentos**, e o Zeitwerk passou. Esses resultados são locais; não representam confirmação de aprovação do CI ou de merge do PR.
+
+O RubyCritic analisou os 14 arquivos do escopo, com nota **90,77**: 9 arquivos com A, 4 com B e 1 com C. A nota e a complexidade agregada do RubyCritic não são o ABC por método; o ABC foi medido separadamente com o calculador do RuboCop.
+
+`DadosDoCartao` recebeu C, com nove apontamentos e nenhuma duplicação detectada:
+
+| Apontamento | Análise |
+| --- | --- |
+| Cinco `Attribute` | Mantidos os campos que recebem os dados no objeto ActiveModel, sem persistência no banco. |
+| Três `UtilityFunction` | Mantidos os cálculos como métodos privados junto das validações que os utilizam. |
+| Um `TooManyStatements` | Mantido o cálculo de Luhn, com aproximadamente seis instruções, separado da validação do formato. |
+
+As regras da ferramenta não foram desativadas. O maior ABC por método de `DadosDoCartao` ficou em **11,87**.
+
+O RDoc foi gerado com `--all`, incluindo métodos privados: **14 arquivos, 82 métodos e 115 elementos documentáveis, nenhum sem documentação**. Os comentários descrevem o funcionamento, os argumentos, o retorno e os efeitos dos métodos, como alterações no banco, redirecionamentos e agendamento de tarefas.
+
+As medições individuais estão em `docs/sprint-3-saldo-evidencias/abc-saldo.json` e `docs/sprint-3-saldo-evidencias/comparacao-abc-saldo.json`. O relatório completo desta parte está em [docs/sprint-3-saldo-estudante.md](https://github.com/bielzinmene/UnB_RU/blob/d8d8b9d/docs/sprint-3-saldo-estudante.md).
+
+### Uso de IA
+
+Fernanda usou ChatGPT/Codex como apoio na revisão dos cenários, refatoração, comentários, testes e interpretação das métricas. As alterações foram aplicadas por etapas e verificadas no ambiente local com RSpec, Cucumber, RubyCritic, RuboCop, SimpleCov e RDoc.
+
 ## Pessoa 3 — Erica: operação da catraca
 
 ### Escopo e fluxo
