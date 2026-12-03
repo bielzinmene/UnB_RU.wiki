@@ -236,7 +236,7 @@ Esses números retratam **a branch da Pessoa 1 antes da integração das refator
 
 ### Uso de IA
 
-Erica usou o Claude (Claude Code) para medir as métricas antes e depois, comparar duas versões da refatoração e combinar o melhor de cada uma, escrever specs de caminho feliz e triste e revisar a documentação RDoc e no auxílio para escrever a Wiki.
+Erica usou o Claude para medir as métricas antes e depois, comparar duas versões da refatoração e combinar o melhor de cada uma, escrever specs de caminho feliz e triste e revisar a documentação RDoc e no auxílio para escrever a Wiki.
 
 ## Partes dos demais integrantes
 
