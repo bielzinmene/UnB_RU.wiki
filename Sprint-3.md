@@ -339,7 +339,7 @@ bundle exec rdoc app
 
 Na branch do PR, passaram **172 exemplos RSpec** e **160 cenários / 1094 passos Cucumber**, e o RuboCop não apontou ofensas. Os arquivos foram analisados com RubyCritic e RuboCop, e o RDoc foi gerado para conferir a documentação dos métodos: todos os métodos dos 13 arquivos desta parte têm descrição, argumentos, retorno e efeitos colaterais. No CI do [PR #14](https://github.com/bielzinmene/UnB_RU/pull/14/checks), lint, testes e testes de sistema passaram. A auditoria de segurança (`bin/bundler-audit`) falhou por alertas publicados em 3 de dezembro de 2026 para `image_processing` 1.14.0 e `rack` 3.2.8, dependências que esta parte não alterou; o Brakeman não encontrou avisos.
 
-O limite de complexidade ciclomática foi medido com o cop `Metrics/CyclomaticComplexity` do RuboCop. A gem do Saikuro (`metric_fu-Saikuro`) foi adicionada ao projeto, mas não executa no Ruby 3.4, porque depende de `RubyToken` e `RubyLex`, removidos do IRB. O cop do RuboCop usa a mesma definição: um ponto por método, mais um para cada desvio (`if`, `unless`, `&&`, `||`, `case`, `rescue`).
+O limite de complexidade ciclomática foi medido com o cop `Metrics/CyclomaticComplexity` do RuboCop. O cop conta um ponto por método, mais um para cada desvio (`if`, `unless`, `&&`, `||`, `case`, `rescue`).
 
 ## Cobertura de testes
 
@@ -420,7 +420,7 @@ Os dois novos testes de requisição cobrem a abertura do terminal com um ponto 
 
 ### Verificação e documentação
 
-O RSpec completo passou com **113 exemplos e zero falhas**. O RubyCritic concluiu a análise dos três arquivos refatorados com nota **85,22**, e o RDoc gerou a documentação. O Saikuro apresentou incompatibilidade com o Ruby 3.4, então a complexidade foi medida pelo RuboCop. Os testes foram executados em uma cópia local com banco de teste próprio e ajustes temporários de inicialização.
+O RSpec completo passou com **113 exemplos e zero falhas**. O RubyCritic concluiu a análise dos três arquivos refatorados com nota **85,22**, e o RDoc gerou a documentação. A complexidade foi medida pelo RuboCop. Os testes foram executados em uma cópia local com banco de teste próprio e ajustes temporários de inicialização.
 
 ### Uso de IA
 
