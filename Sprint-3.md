@@ -378,31 +378,29 @@ Erica usou o Claude para medir as métricas antes e depois, comparar duas versõ
 
 Esta parte cobre a consulta ao extrato de recargas e ao histórico de refeições, a validação na catraca comum e a refatoração do FastPass do estudante.
 
-No extrato, `ExtratosController` exige autenticação e passa o estudante da sessão para `ExtratoDoEstudante`. A tela exibe as recargas e as refeições em listas separadas, da mais recente para a mais antiga. Quando uma lista está vazia, ela mostra uma mensagem própria.
+No extrato, `ExtratosController` exige autenticação e usa `ExtratoDoEstudante` para consultar os registros da conta da sessão. A tela mostra recargas e refeições em listas separadas, da mais recente para a mais antiga, com uma mensagem própria quando cada lista está vazia.
 
-Na catraca, `ValidacoesController` encaminha a matrícula e o ponto de acesso para `ValidarEntrada`. Se a passagem for autorizada, o sistema registra o acesso e usa `RegistrarConsumo` para registrar o consumo e debitar o valor devido. A catraca FastPass também exige que o estudante tenha sido sorteado e esteja dentro da faixa de horário atribuída.
+No terminal, `ValidacoesController` usa o ponto de acesso selecionado pelo funcionário e encaminha a matrícula para `ValidarEntrada`. Quando a passagem é autorizada, o sistema registra o acesso e usa `RegistrarConsumo` para registrar a refeição e debitar o valor devido. Na catraca FastPass, a liberação também depende do resultado do sorteio e do horário da faixa atribuída.
 
 ### O que foi refatorado
 
 | Ponto | Antes | Depois |
 | --- | --- | --- |
-| Inscrição no FastPass | A verificação da faixa e a gravação da inscrição estavam concentradas na ação do controller. | A ação delega a verificação do turno e a gravação. A inscrição usa o mesmo bloqueio do turno que a confirmação do sorteio. |
-| Notificação do sorteio | A seleção de inscrições, a montagem da mensagem e sua gravação estavam no mesmo método. | O serviço seleciona sorteios concluídos e delega a montagem e a gravação da mensagem. Reprocessar o resultado mantém uma notificação por inscrição. |
-| Validação na catraca | As verificações de bloqueio, a liberação e o débito estavam concentrados em `ValidarEntrada#executar`. | O serviço identifica o motivo de bloqueio antes de liberar a passagem. A verificação da faixa FastPass ficou em um método próprio. |
-| Documentação | As novas responsabilidades precisavam ficar explícitas no código. | Comentários RDoc descrevem os argumentos, o retorno e os efeitos dos métodos adicionados. |
+| Inscrição no FastPass | A ação do controller concentrava a verificação da faixa e a gravação da inscrição. | A validação do turno e a gravação foram organizadas em métodos próprios. A inscrição usa o mesmo bloqueio do turno que a confirmação do sorteio. |
+| Notificação do sorteio | A seleção das inscrições, a montagem da mensagem e sua gravação estavam no mesmo método. | O serviço seleciona sorteios concluídos e delega a montagem e a gravação da mensagem. Reprocessar o resultado mantém uma notificação por inscrição. |
+| Validação na catraca | As verificações de bloqueio, a liberação e o débito estavam concentrados em `ValidarEntrada#executar`. | O serviço identifica o motivo do bloqueio antes de liberar a passagem. A verificação do horário da faixa FastPass ficou em um método próprio. |
+| Documentação | Os métodos envolvidos concentravam várias responsabilidades. | Os comentários RDoc descrevem os argumentos, os retornos e os efeitos dos métodos extraídos. |
 
 ### Revisão dos BDDs
 
 | Feature | Caminho feliz ou comportamento esperado | Caminho triste ou proteção |
 | --- | --- | --- |
-| `extrato-e-historico.feature` | Exibe recargas e refeições da mais recente para a mais antiga. O cenário cadastra os registros da data mais antiga para a mais nova para verificar a ordenação. Listas vazias exibem mensagens próprias. | Bloqueia a consulta sem autenticação e impede a exibição dos dados. |
-| `validacao_de_entrada.feature` | Libera a catraca e debita a refeição. A tabela de exemplos cobre saldo acima do preço e saldo exatamente igual ao preço. | Mantém a catraca bloqueada e informa o motivo quando o saldo é insuficiente ou a matrícula não está cadastrada. Em ambos os casos, o cenário verifica que não houve cobrança. |
+| `extrato-e-historico.feature` | Exibe recargas e refeições da mais recente para a mais antiga. Os registros são inseridos em ordem cronológica para verificar a ordenação da tela. Listas vazias mostram mensagens próprias. | Bloqueia a consulta sem autenticação e impede a exibição dos dados. |
+| `validacao_de_entrada.feature` | Libera a catraca e debita a refeição. A tabela de exemplos cobre saldo acima do preço e saldo exatamente igual ao preço. | Mantém a catraca bloqueada e informa o motivo quando o saldo é insuficiente ou a matrícula é desconhecida. Os dois casos verificam a ausência de cobrança. |
 
-Os dois arquivos revisados passaram no Cucumber com **7 cenários e 40 passos**. As três features do FastPass cobrem inscrição única, notificação do resultado e validação da faixa na catraca. Elas passaram em uma execução separada com **25 cenários**.
+Os dois arquivos revisados passaram com **7 cenários e 40 passos**. As três features do FastPass, que cobrem inscrição única, notificação do sorteio e validação na catraca, passaram em uma execução separada com **25 cenários e 258 passos**.
 
 ### Medidas antes e depois
-
-Medições do RuboCop nos métodos envolvidos na refatoração do FastPass.
 
 | Método | Complexidade antes → depois | ABC antes → depois |
 | --- | ---: | ---: |
@@ -411,15 +409,22 @@ Medições do RuboCop nos métodos envolvidos na refatoração do FastPass.
 | `ValidarEntrada#executar` | 8 → 4 | 27,50 → 10,63 |
 | `ValidarEntrada#impedimento_fastpass` | 8 → 7 | 21,21 → 13,38 |
 
-O maior ABC encontrado após a refatoração foi **17,03** e a maior complexidade foi **7**. O SimpleCov registrou **77,81%** de cobertura global. A medição por arquivo mostrou **100%** em `ExtratosController`, **96,30%** em `InscricoesFastpassController` e **86,67%** em `ValidacoesController`. O controller de validações ficou abaixo da meta de cobertura da sprint.
+O RuboCop confirmou complexidade abaixo de **10** e ABC abaixo de **20** nos três arquivos refatorados.
+
+| Cobertura de linhas | Antes dos novos testes | Depois dos novos testes |
+| --- | ---: | ---: |
+| `ValidacoesController` | 86,67% (13/15) | **100% (15/15)** |
+| Projeto completo | 77,81% | 78,02% |
+
+Os dois novos testes de requisição cobrem a abertura do terminal com um ponto selecionado, incluindo a exibição das últimas validações, e o redirecionamento com aviso quando nenhum ponto foi selecionado. Eles foram adicionados em `spec/requests/validacoes_spec.rb`, no commit `7436df1`. O `ExtratosController` atingiu **100%** e o `InscricoesFastpassController` atingiu **96,30%** na medição anterior.
 
 ### Verificação e documentação
 
-O RSpec completo passou com **111 exemplos e zero falhas**. O RubyCritic concluiu a análise dos três arquivos refatorados com nota **85,22**, e o RDoc gerou a documentação. O Saikuro apresentou incompatibilidade com o Ruby 3.4, então os valores de complexidade da tabela foram obtidos com o RuboCop. Os testes foram executados em uma cópia local com banco de teste próprio e ajustes temporários de inicialização.
+O RSpec completo passou com **113 exemplos e zero falhas**. O RubyCritic concluiu a análise dos três arquivos refatorados com nota **85,22**, e o RDoc gerou a documentação. O Saikuro apresentou incompatibilidade com o Ruby 3.4, então a complexidade foi medida pelo RuboCop. Os testes foram executados em uma cópia local com banco de teste próprio e ajustes temporários de inicialização.
 
 ### Uso de IA
 
-Ian usou o Codex como apoio na revisão e discussão dos BDDs, e organização dos resultados dos testes.
+Usei o Codex como apoio na revisão dos cenários e na verificação dos testes e das métricas.
 
 ## Partes dos demais integrantes
 
