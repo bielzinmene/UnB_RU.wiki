@@ -2,7 +2,7 @@
 
 [Início](Home) · [Sprint 2](Sprint-2) · [Execução e testes](Execucao-e-testes)
 
-Esta página reúne a refatoração e a documentação da Sprint 3. **A seção da Pessoa 1 está pronta; as partes dos demais integrantes e as métricas da versão integrada ainda serão acrescentadas.** O trabalho de identidade e portal está no [PR #12](https://github.com/bielzinmene/UnB_RU/pull/12), com destino a `integrate/sprint-3`.
+Esta página reúne a refatoração e a documentação da Sprint 3, por frente de trabalho. As cinco frentes foram integradas em `integrate/sprint-3`; as métricas da versão integrada estão em [Versão integrada](#versão-integrada) e em [Cobertura de testes](#cobertura-de-testes).
 
 ## Frentes de trabalho e responsáveis
 
@@ -262,7 +262,7 @@ Uma mudança encosta na frente da Pessoa 2: `GerarPdfDoExtrato` passou a usar o 
 
 ### BDDs da operação da catraca
 
-As features desta parte não foram alteradas: os cenários existentes já cobriam caminhos felizes e tristes, e passaram iguais antes e depois da refatoração. Isso também serviu de verificação de que o comportamento foi preservado.
+As features desta parte não foram alteradas na refatoração: os cenários existentes já cobriam caminhos felizes e tristes, e passaram iguais antes e depois. Isso também serviu de verificação de que o comportamento foi preservado. Na integração, `validacao_de_entrada.feature` recebeu a revisão de textos e o esquema de saldo feitos na frente da Pessoa 5, sem mudar o comportamento verificado.
 
 | Feature | Caminho feliz ou comportamento esperado | Caminho triste ou proteção |
 | --- | --- | --- |
@@ -340,6 +340,10 @@ bundle exec rdoc app
 Na branch do PR, passaram **172 exemplos RSpec** e **160 cenários / 1094 passos Cucumber**, e o RuboCop não apontou ofensas. Os arquivos foram analisados com RubyCritic e RuboCop, e o RDoc foi gerado para conferir a documentação dos métodos: todos os métodos dos 13 arquivos desta parte têm descrição, argumentos, retorno e efeitos colaterais. No CI do [PR #14](https://github.com/bielzinmene/UnB_RU/pull/14/checks), lint, testes e testes de sistema passaram. A auditoria de segurança (`bin/bundler-audit`) falhou por alertas publicados em 3 de dezembro de 2026 para `image_processing` 1.14.0 e `rack` 3.2.8, dependências que esta parte não alterou; o Brakeman não encontrou avisos.
 
 O limite de complexidade ciclomática foi medido com o cop `Metrics/CyclomaticComplexity` do RuboCop. O cop conta um ponto por método, mais um para cada desvio (`if`, `unless`, `&&`, `||`, `case`, `rescue`).
+
+### Uso de IA
+
+Erica usou o Claude para medir as métricas antes e depois, comparar duas versões da refatoração e combinar o melhor de cada uma, escrever specs de caminho feliz e triste e revisar a documentação RDoc e no auxílio para escrever a Wiki.
 
 ## Pessoa 4 — Danilo: administração
 
@@ -467,34 +471,20 @@ Gabriel usou o Claude (Claude Code) para medir as métricas antes e depois, refa
 
 ## Cobertura de testes
 
-Medição local do **RSpec completo** com SimpleCov, em 1º de dezembro de 2026, na branch `feat/bdds-consolidados`, commit `c85606f` (o commit seguinte, `bded9b4`, alterou somente dependências). Os 116 exemplos passaram. O cálculo de cada frente soma as linhas ou os ramos cobertos de seus arquivos e divide pelo total de linhas ou ramos desses mesmos arquivos; portanto, é uma média ponderada pelo tamanho do código. Cada arquivo foi atribuído à sua frente principal, sem contagem dupla.
+Medição local do **RSpec completo** com SimpleCov na branch `integrate/sprint-3`, commit `d0d7f05`, com as cinco frentes integradas (o commit seguinte, `554c996`, altera somente features do Cucumber). Os 238 exemplos passaram. O cálculo de cada frente soma as linhas ou os ramos cobertos de seus arquivos e divide pelo total desses mesmos arquivos; portanto, é uma média ponderada pelo tamanho do código. Cada arquivo foi atribuído à sua frente principal, sem contagem dupla.
 
 | Escopo | Linhas cobertas | Cobertura de linhas | Ramos cobertos | Cobertura de ramos |
 | --- | ---: | ---: | ---: | ---: |
-| Pessoa 1 — Identidade e portal | 175/177 | **98,87%** | 50/56 | 89,29% |
-| Pessoa 2 — Saldo do estudante | 223/243 | **91,77%** | 67/82 | 81,71% |
-| Pessoa 3 — Operação da catraca | 118/253 | **46,64%** | 33/69 | 47,83% |
-| Pessoa 4 — Administração | 134/162 | **82,72%** | 30/49 | 61,22% |
-| Pessoa 5 — FastPass do estudante | 76/81 | **93,83%** | 28/34 | 82,35% |
-| **Sistema — arquivos medidos pelo SimpleCov** | **728/918** | **79,30%** | **208/290** | **71,72%** |
+| Pessoa 1 — Identidade e portal | 179/181 | **98,90%** | 50/56 | 89,29% |
+| Pessoa 2 — Saldo do estudante | 307/315 | **97,46%** | 63/74 | 85,14% |
+| Pessoa 3 — Operação da catraca | 293/293 | **100%** | 62/65 | 95,38% |
+| Pessoa 4 — Administração | 190/190 | **100%** | 43/43 | 100% |
+| Pessoa 5 — FastPass do estudante | 100/101 | **99,01%** | 34/36 | 94,44% |
+| **Sistema — arquivos medidos pelo SimpleCov** | **1072/1083** | **98,98%** | **252/274** | **91,97%** |
 
-O total do sistema inclui também `ApplicationRecord` (2/2 linhas), que é arquivo base do Rails e não foi atribuído a uma frente. `ValidarEntrada`, usado tanto na entrada comum quanto no FastPass, foi contado na Pessoa 3 por fazer parte do fluxo da catraca; a Pessoa 5 também alterou suas regras. A configuração atual do SimpleCov mede `app/controllers`, `app/models` e `app/services`; **jobs e views não entram nesses percentuais**. Arquivos dessas três pastas que não foram carregados pelo RSpec entram com **0%**. Isso indica falta de execução na suíte RSpec, mesmo quando um fluxo também é exercitado pelo Cucumber.
+O total do sistema inclui também `ApplicationRecord` e `ApplicationJob`, arquivos base do Rails não atribuídos a uma frente. `ValidarEntrada`, usado na entrada comum e no FastPass, foi contado na Pessoa 3. A configuração do SimpleCov mede `app/controllers`, `app/models`, `app/services` e `app/jobs`; arquivos dessas pastas que o RSpec não carrega entram com 0%, e nenhum ficou nessa situação.
 
-O critério da Sprint 3 é **mais de 90% em cada controller e model**, e não apenas na média da frente. Na medição atual, os arquivos dessas categorias que ainda não atingem esse valor são:
-
-| Frente | Controllers e models com cobertura de linhas de até 90% |
-| --- | --- |
-| Pessoa 1 | Nenhum. |
-| Pessoa 2 | `RecargasController` — 78,12%. |
-| Pessoa 3 | `HistoricosLocaisController` — 0%; `OperacoesController` — 77,78%; `PontosAcessoController` — 0%; `RelatoriosOperacaoController` — 0%; `ValidacoesController` — 86,67%; `Acesso` — 88,24%. |
-| Pessoa 4 | `CatracasController` — 0%; `FaixasFastpassController` — 87,50%; `RestaurantesController` — 75%; `TurnosFastpassController` — 55,56%. |
-| Pessoa 5 | `ResultadosFastpassController` — 85,71%. |
-
-Esses números retratam **a branch da Pessoa 1 antes da integração das refatorações e dos testes das outras frentes**. Depois que os PRs da Sprint 3 forem integrados, o grupo deve executar novamente `bundle exec rspec`, consultar `coverage/index.html` e atualizar esta tabela com os resultados da branch `sprint-3`.
-
-### Uso de IA
-
-Erica usou o Claude para medir as métricas antes e depois, comparar duas versões da refatoração e combinar o melhor de cada uma, escrever specs de caminho feliz e triste e revisar a documentação RDoc e no auxílio para escrever a Wiki.
+O critério da Sprint 3 é **mais de 90% em cada controller e model**, e não apenas na média da frente. Na versão integrada, **todos os controllers e models passam de 90%**. Os menores valores são `CadastrosController` (91,67%), `Refeicao` (93,33%) e `InscricoesFastpassController` (96,30%); os demais têm 100%.
 
 ## Pessoa 5 — Ian: FastPass do estudante
 
@@ -550,6 +540,48 @@ O RSpec completo passou com **113 exemplos e zero falhas**. O RubyCritic conclui
 
 Ian usou o ChatGPT/Codex como apoio na revisão dos cenários e na verificação dos testes e das métricas.
 
-## Partes dos demais integrantes
+### Integração na Sprint 3
 
-Esta página será completada pelo grupo com a refatoração, os BDDs revisados, a tabela antes/depois, o ABC, a cobertura por controller/model, os resultados dos testes e o RDoc das demais partes. Após integrar todos os PRs em `integrate/sprint-3`, o grupo deve repetir as medições e atualizar `sprint-3` para o PR final.
+A branch `refactor/fast-pass` foi integrada em `integrate/sprint-3` por Gabriel. Os commits trazidos dela mantêm Ian como autor: a refatoração de `InscricoesFastpassController#create` e de `NotificarResultadosFastpass.executar`, os testes de `validacoes_spec` e `resultado_fastpass_spec` e a revisão de `extrato-e-historico.feature` e `validacao_de_entrada.feature`. A refatoração de `ValidarEntrada` dessa branch não foi trazida, porque o arquivo já tinha sido refatorado na frente da Pessoa 3 ([PR #14](https://github.com/bielzinmene/UnB_RU/pull/14)), com os mesmos limites atendidos. O Saikuro e a segunda inicialização do SimpleCov em `rails_helper.rb` também ficaram de fora.
+
+Na integração, Gabriel completou o que faltava nesta frente:
+
+| Ponto | Antes | Depois |
+| --- | --- | --- |
+| Confirmação do resultado | `ConfirmarResultadoFastpass.executar` convertia os IDs, validava, gravava o resultado e agendava a notificação no mesmo método (ABC 28,11). | Separado em `converter_ids`, `registrar_resultado` e `agendar_notificacao`; o maior ABC passou a 14,70. |
+| Notificação concorrente | A versão refatorada de `NotificarResultadosFastpass` deixou de tratar o erro de unicidade quando dois processos gravam a mesma notificação. | `notificar` voltou a ignorar esse erro quando a notificação já existe, como antes da refatoração. |
+| Testes | `ResultadosFastpassController` tinha 85,71% de cobertura; o job de notificação, 33,33%. | Caminhos tristes do resultado (já confirmado, ID inválido, inscrição de outro turno), agendamento, concorrência e job; os dois ficaram com 100%. |
+| Documentação | Métodos sem descrição nos arquivos desta frente. | RDoc em todos os métodos dos controllers, services, models e job do FastPass do estudante: 7 arquivos, 25 elementos, nenhum sem documentação. |
+
+| Método na versão integrada | ABC |
+| --- | ---: |
+| `InscricoesFastpassController#create` | 17,03 |
+| `NotificarResultadosFastpass.executar` | 14,87 |
+| `ConfirmarResultadoFastpass.executar` | 4,12 (antes 28,11) |
+| `ResultadosFastpassController#create` | 11,22 |
+
+Os 7 arquivos desta frente tiveram nota **93,86** no RubyCritic.
+
+Gabriel usou o Claude (Claude Code) para integrar a branch, refatorar `ConfirmarResultadoFastpass`, escrever os testes e o RDoc e atualizar esta seção, revisando cada etapa antes do commit.
+
+## Versão integrada
+
+Resultado da branch `integrate/sprint-3` com as cinco frentes (commit `554c996`):
+
+| Medida | Resultado |
+| --- | --- |
+| RSpec completo | 238 exemplos, 0 falhas |
+| Cucumber completo | 165 cenários, 1131 passos, 0 falhas |
+| RuboCop | nenhuma ofensa |
+| Métodos com ABC ≥ 20 (RuboCop) | nenhum; o maior é 17,03 |
+| Métodos com complexidade ciclomática ≥ 10 | nenhum |
+| Pontuação RubyCritic de `app` | 93,12 |
+| Cobertura de linhas | 98,98%, com todos os controllers e models acima de 90% |
+
+```bash
+bundle exec rspec
+bundle exec cucumber --publish-quiet
+bundle exec rubocop
+bundle exec rubycritic app --no-browser
+bundle exec rdoc --all app
+```
