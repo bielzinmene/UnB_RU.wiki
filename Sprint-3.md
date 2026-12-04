@@ -424,7 +424,7 @@ O RSpec completo passou com **113 exemplos e zero falhas**. O RubyCritic conclui
 
 ### Uso de IA
 
-Usei o Codex como apoio na revisão dos cenários e na verificação dos testes e das métricas.
+Ian usou o ChatGPT/Codex como apoio na revisão dos cenários e na verificação dos testes e das métricas.
 
 ## Partes dos demais integrantes
 
