@@ -341,6 +341,130 @@ Na branch do PR, passaram **172 exemplos RSpec** e **160 cenários / 1094 passos
 
 O limite de complexidade ciclomática foi medido com o cop `Metrics/CyclomaticComplexity` do RuboCop. O cop conta um ponto por método, mais um para cada desvio (`if`, `unless`, `&&`, `||`, `case`, `rescue`).
 
+## Pessoa 4 — Danilo: administração
+
+A frente foi implementada por Danilo na Sprint 2. A refatoração, os testes e a revisão dos BDDs da Sprint 3 foram feitos por Gabriel Menezes de Araújo, que assumiu esta parte.
+
+### Escopo e fluxo
+
+Esta parte cobre o cadastro de restaurantes e catracas, a configuração dos turnos e das faixas do FastPass e o relatório global de acessos. Todas as rotas ficam em `/admin` e passam por `ApplicationController#exigir_administrador`; estudantes e funcionários comuns voltam ao login de funcionário com um alerta.
+
+Em `/admin/restaurantes`, o administrador cadastra um restaurante já com a sua catraca inicial. `RestaurantesController#create` chama `GerenciarRestauranteCatraca.cadastrar_com_catraca_inicial`, que grava restaurante e catraca na mesma transação: se o ID estiver fora de 1 a 6, se já existir ou se a catraca pertencer a outro restaurante, nada fica gravado e a regra violada aparece na tela. `CatracasController` cadastra outras catracas em um restaurante existente. O concern `RecusaOperacaoDeRestaurante` transforma o erro de regra em alerta e recusa a remoção de um registro que ainda tenha dependentes.
+
+Em `/admin/turnos_fastpass`, `TurnosFastpassController` define o horário de um turno por data e tipo de refeição, e `FaixasFastpassController` divide o turno em faixas. As validações ficam nos models: `TurnoFastpass` não aceita o mesmo tipo de refeição duas vezes na mesma data, e `FaixaFastpass` exige duração positiva, faixa dentro do turno e nenhuma sobreposição com outra faixa. O concern `HorarioEmMinutos` converte os horários "HH:MM" e compara os intervalos para os dois models. O concern `GravaERedireciona` responde aos dois formulários.
+
+Em `/admin/relatorio_acessos`, `RelatorioAcessosController` usa `ConsultarRelatorioGlobalAcessos` para listar os acessos do mais recente para o mais antigo, com filtro pelo nome do restaurante e da catraca e agrupamento opcional por restaurante ou por catraca.
+
+Os arquivos centrais são `app/controllers/restaurantes_controller.rb`, `app/controllers/catracas_controller.rb`, `app/controllers/turnos_fastpass_controller.rb`, `app/controllers/faixas_fastpass_controller.rb`, `app/controllers/relatorio_acessos_controller.rb`, `app/controllers/concerns/recusa_operacao_de_restaurante.rb`, `app/controllers/concerns/grava_e_redireciona.rb`, `app/models/restaurante.rb`, `app/models/turno_fastpass.rb`, `app/models/faixa_fastpass.rb`, `app/models/concerns/horario_em_minutos.rb`, `app/services/gerenciar_restaurante_catraca.rb` e `app/services/consultar_relatorio_global_acessos.rb`. As mudanças estão na branch [`refactor/administracao`](https://github.com/bielzinmene/UnB_RU/compare/integrate/sprint-3...refactor/administracao), com destino a `integrate/sprint-3`.
+
+### O que foi refatorado
+
+| Ponto | Antes | Depois |
+| --- | --- | --- |
+| Cadastro de restaurante | `RestaurantesController#create` abria a transação, buscava ou criava a catraca inicial, validava o restaurante e tratava o erro no mesmo método. | O fluxo foi para `GerenciarRestauranteCatraca.cadastrar_com_catraca_inicial` e `vincular_catraca_inicial`; o controller só chama o serviço e responde. |
+| Sobreposição de faixas | `FaixaFastpass#sem_sobreposicao_no_turno` verificava os dados, convertia horários e comparava cada faixa no mesmo método. | Extraídos `comparavel_com_turno?` e `outras_faixas_do_turno`; a comparação usa `sobrepoe?`. |
+| Horários de turno e faixa | `TurnoFastpass` e `FaixaFastpass` repetiam `inicio_minutos`, `fim_minutos` e a conversão de "HH:MM". | Concern `HorarioEmMinutos`, com `horario_crescente?`, `abrange?` e `sobrepoe?`, usado pelos dois models. |
+| Respostas dos controllers | Turnos e faixas repetiam o `if save … notice … else … alert`; restaurantes e catracas repetiam o tratamento do erro de regra. | Concerns `GravaERedireciona` e `RecusaOperacaoDeRestaurante`. |
+| Validação de ID | `GerenciarRestauranteCatraca.validar_id!` lançava o mesmo erro em dois pontos. | Uma única condição para formato e intervalo, com a mesma mensagem. |
+| Documentação | Nenhum comentário nos arquivos desta parte. | Comentários RDoc em todas as classes, módulos, constantes e métodos, com argumentos, retorno e efeitos. |
+
+### Mudanças de comportamento
+
+A refatoração manteve mensagens, redirecionamentos e gravações no banco; o commit de refatoração passou sozinho nas suítes anteriores (177 exemplos RSpec e 160 cenários Cucumber). Três correções foram feitas em commits separados da refatoração:
+
+| Problema | Correção |
+| --- | --- |
+| "Remover Restaurante" respondia **500** sempre que o restaurante tinha catracas, o que, pela regra, acontecia com todos. | A remoção é recusada com a mensagem "Não é possível remover um restaurante com catracas associadas."; restaurantes sem catracas continuam sendo removidos. |
+| Remover uma catraca com acessos registrados respondia **500**. | A remoção é recusada com a mensagem "Não é possível remover uma catraca com acessos registrados.", preservando o histórico usado pelos relatórios. |
+| Os formulários de restaurantes e de faixas repetiam os IDs HTML `codigo`, `nome`, `inicio` e `fim`; o rótulo "ID da Catraca" apontava para o campo do restaurante. | Cada campo recebeu um ID único. Os nomes dos parâmetros enviados não mudaram. |
+
+### Revisão dos BDDs
+
+Na apresentação, a professora pediu a revisão dos BDDs para melhorar os caminhos felizes e tristes. Os passos desta parte chamavam o serviço ou o model diretamente, então o login de administrador no início dos cenários não influenciava o resultado. Agora as ações passam pelas telas da administração; somente a preparação dos dados grava direto no banco. Os cenários receberam as tags `@feliz` e `@triste`.
+
+- `restaurantes-catracas.feature` foi reescrito. A descrição prometia editar e remover, mas não havia edição; um mesmo esquema misturava IDs de restaurante e de catraca; três cenários não faziam login; e a mensagem "o cadastro do restaurante ou catraca deve ser recusado" não dizia o que tinha sido recusado.
+- Em `gestao_turnos_timeframes_fastpass.feature`, o cenário "Recusar configuração por quem não é administrador" verificava a permissão dentro do próprio passo e passaria mesmo sem proteção no controller. Ele foi substituído por um estudante tentando abrir a gestão de turnos. Ao retirar temporariamente a proteção do controller, esse cenário falha.
+- Em `relatorio_global_acessos.feature`, foi acrescentado o caminho triste do funcionário comum.
+
+| Feature | Caminho feliz ou comportamento esperado | Caminho triste ou proteção |
+| --- | --- | --- |
+| `restaurantes-catracas.feature` | Cadastrar restaurante com a catraca inicial; cadastrar outra catraca em restaurante existente. | Recusar ID repetido de restaurante e de catraca, ID fora de 1 a 6 para restaurante e para catraca, catraca de outro restaurante, restaurante sem catraca, remoção de restaurante com catracas e acesso de funcionário comum. |
+| `gestao_turnos_timeframes_fastpass.feature` | Definir turno e faixas; permitir intervalos sem FastPass; configurar outro turno com faixas de durações diferentes. | Recusar faixa sobreposta, fora do turno ou sem duração positiva; turno sem duração positiva; mesmo turno duas vezes na data; acesso de estudante. |
+| `relatorio_global_acessos.feature` | Ver todos os acessos; filtrar por restaurante e por catraca; agrupar por restaurante e por catraca. | Informar catraca sem acessos; recusar o relatório para funcionário comum. |
+
+As três features passaram com **31 cenários e 178 passos**.
+
+No RSpec, cada spec desta parte separa os exemplos em `happy path` e `sad path`:
+
+| Spec | Caminho feliz | Caminho triste |
+| --- | --- | --- |
+| `spec/requests/restaurantes_catracas_spec.rb` | Lista; cadastra restaurante com catraca inicial; usa o campus padrão; cadastra catraca; associa; remove catraca e restaurante sem dependentes. | ID inválido ou repetido; restaurante sem catraca; catraca de outro restaurante sem deixar restaurante gravado; catraca inexistente; remoção de restaurante com catracas e de catraca com acessos; restaurante inexistente (404); visitante e funcionário comum. |
+| `spec/requests/turnos_fastpass_spec.rb` | Lista turnos; define turno; adiciona faixa. | Turno com horário inválido; turno repetido na data; faixa sobreposta; turno inexistente (404); estudante. |
+| `spec/services/gerenciar_restaurante_catraca_spec.rb` | Cria restaurante e catraca juntos; aceita código com espaços; mantém a catraca no próprio restaurante. | Desfaz o restaurante sem catraca ou com catraca inválida; catraca inexistente; IDs não numéricos ou fora de 1 a 6. |
+| `spec/services/consultar_relatorio_global_acessos_spec.rb` | Ordena; ignora filtros vazios; filtra; agrupa por restaurante e por catraca. | Catraca sem acessos; restaurante desconhecido; agrupamento desconhecido. |
+| `spec/models/turno_e_faixa_fastpass_spec.rb` | Converte horários; aceita faixas com intervalo livre, encostadas e nos limites do turno; atualiza faixa sem acusar sobreposição consigo mesma. | Turno e faixa sem duração positiva; faixa sobreposta, fora do turno ou que contém outra; turno e horários ausentes. |
+
+### Medidas antes e depois
+
+Medições locais feitas sobre os arquivos da Pessoa 4, comparando `integrate/sprint-3` depois da integração das Pessoas 2 e 3 (commit `6553c6b`) com a branch `refactor/administracao`:
+
+| Medida | Antes | Depois |
+| --- | ---: | ---: |
+| Maior ABC dos métodos analisados (RuboCop) | 29,58 | 11,22 |
+| Métodos com ABC ≥ 20 | 2 | 0 |
+| Métodos com complexidade ciclomática ≥ 10 | 0 | 0 |
+| Pontuação RubyCritic | 85,15 | 92,53 |
+| Arquivos com nota C no RubyCritic | 2 | 0 |
+| RSpec completo | 177 exemplos, 0 falhas | 226 exemplos, 0 falhas |
+| Cucumber completo | 160 cenários, 1108 passos | 165 cenários, 1133 passos |
+
+A pontuação "antes" considera os 10 arquivos existentes; a pontuação "depois" inclui também os três concerns criados.
+
+| Método | ABC antes | ABC depois |
+| --- | ---: | ---: |
+| `RestaurantesController#create` | 29,58 | 4,00 |
+| `FaixaFastpass#sem_sobreposicao_no_turno` | 21,56 | 7,00 |
+| `FaixaFastpass#dentro_do_horario_do_turno` | 17,49 | 5,39 |
+| `FaixasFastpassController#create` | 17,23 | 11,18 |
+| `TurnosFastpassController#create` | 17,15 | 11,05 |
+
+Quando um método foi dividido, a coluna "depois" mostra o valor do método original. Os métodos extraídos ficaram abaixo de 8. `FaixaFastpass#dentro_do_horario_do_turno` e os dois `create` de turnos e faixas estavam abaixo de 20, mas próximos do limite, e também foram simplificados.
+
+A cobertura de linhas medida pelo SimpleCov ficou acima de 90% em cada controller e model desta parte:
+
+| Arquivo | Antes | Depois |
+| --- | ---: | ---: |
+| `CatracasController` | 0% | 100% |
+| `FaixasFastpassController` | 87,50% | 100% |
+| `RelatorioAcessosController` | 100% | 100% |
+| `RestaurantesController` | 75% | 100% |
+| `TurnosFastpassController` | 55,56% | 100% |
+| `FaixaFastpass` | 100% | 100% |
+| `Restaurante` | 100% | 100% |
+| `TurnoFastpass` | 100% | 100% |
+
+Os serviços `GerenciarRestauranteCatraca` (antes 86,21%) e `ConsultarRelatorioGlobalAcessos` (antes 83,33%) e os três concerns também ficaram com 100% de linhas e de ramos.
+
+### Verificação e documentação
+
+```bash
+bundle exec rspec
+bundle exec cucumber --publish-quiet
+bundle exec rubocop
+bundle exec rubycritic app/controllers/restaurantes_controller.rb app/controllers/catracas_controller.rb ... --no-browser
+bundle exec rdoc --all app/controllers/restaurantes_controller.rb ...
+```
+
+Na branch, passaram **226 exemplos RSpec** e **165 cenários / 1133 passos Cucumber**, e o RuboCop não apontou ofensas em 148 arquivos. O RDoc foi gerado com `--all`, incluindo métodos privados: **13 arquivos, 54 elementos documentáveis, nenhum sem documentação**.
+
+No RubyCritic, `GerenciarRestauranteCatraca` e `RestaurantesController` ficaram com B e os demais arquivos com A. Os apontamentos restantes de `GerenciarRestauranteCatraca` são duas listas de quatro parâmetros nomeados, mantidas para preservar a interface usada pelos controllers e pelos testes, e `associar_catraca!` com aproximadamente sete instruções.
+
+`ConfirmarResultadoFastpass.executar` (ABC 28,11) é chamado pela tela de turnos, mas pertence à história #15, Resultado e notificação, da frente da Pessoa 5; por isso não entrou nesta refatoração.
+
+### Uso de IA
+
+Gabriel usou o Claude (Claude Code) para medir as métricas antes e depois, refatorar os métodos, escrever os specs de caminho feliz e triste, revisar os BDDs, escrever a documentação RDoc e redigir esta seção. Cada etapa foi revisada e aprovada antes do commit, e os resultados foram conferidos com RSpec, Cucumber, RuboCop, RubyCritic, SimpleCov e RDoc.
+
 ## Cobertura de testes
 
 Medição local do **RSpec completo** com SimpleCov, em 1º de dezembro de 2026, na branch `feat/bdds-consolidados`, commit `c85606f` (o commit seguinte, `bded9b4`, alterou somente dependências). Os 116 exemplos passaram. O cálculo de cada frente soma as linhas ou os ramos cobertos de seus arquivos e divide pelo total de linhas ou ramos desses mesmos arquivos; portanto, é uma média ponderada pelo tamanho do código. Cada arquivo foi atribuído à sua frente principal, sem contagem dupla.
