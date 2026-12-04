@@ -4,6 +4,12 @@
 
 Esta página reúne a refatoração e a documentação da Sprint 3, por frente de trabalho. As cinco frentes foram integradas em `integrate/sprint-3`; as métricas da versão integrada estão em [Versão integrada](#versão-integrada) e em [Cobertura de testes](#cobertura-de-testes).
 
+## Revisão dos BDDs pedida pela professora
+
+> **Na apresentação da Sprint 3, a professora pediu explicitamente que o grupo revisasse os BDDs para melhorar os caminhos felizes e tristes.** O enunciado escrito diz que as features já definidas não devem ser alteradas; as alterações nas features foram feitas **por causa dessa orientação dada pela professora na apresentação**, que é posterior ao enunciado.
+
+As revisões mantiveram as histórias e as regras de cada funcionalidade. Elas deixaram os cenários mais claros, separaram caminhos felizes e tristes (com as tags `@feliz` e `@triste` onde foram revisados) e fizeram os passos verificarem o sistema pela tela. Cada frente explica abaixo o que mudou e por quê. Antes e depois das revisões, toda a suíte do Cucumber continuou passando.
+
 ## Frentes de trabalho e responsáveis
 
 Na divisão do projeto, “Pessoa 1” a “Pessoa 5” identificam **frentes de funcionalidades**, não necessariamente cinco integrantes diferentes.
@@ -570,29 +576,43 @@ Gabriel usou o Claude (Claude Code) para integrar a branch, refatorar `Confirmar
 
 ## Versão integrada
 
-Resultado da branch `sprint-3` com as cinco frentes (commit `9e4456e`, tag `Sprint_3`):
+Resultado da branch `sprint-3` com as cinco frentes (commit `f845a07`, tag `Sprint_3`):
 
 | Medida | Resultado |
 | --- | --- |
 | RSpec completo | 238 exemplos, 0 falhas |
 | Cucumber completo | 166 cenários, 1133 passos, 0 falhas |
 | RuboCop | nenhuma ofensa |
-| Maior pontuação por método no RubyCritic (Flog) | 18,3 — nenhum método com 20 ou mais |
-| Maior ABC por método (RuboCop `Metrics/AbcSize`) | 15,94 |
+| Maior pontuação por método no RubyCritic (Flog) | 16,9 — nenhum método com 17 ou mais |
+| Maior ABC por método (RuboCop `Metrics/AbcSize`) | 14,63 |
 | Métodos com complexidade ciclomática ≥ 10 | nenhum |
-| Pontuação RubyCritic de `app` | 93,11 |
-| Cobertura de linhas (SimpleCov) | 98,99%, com todos os controllers e models acima de 90% (o menor é `CadastrosController`, com 91,67%) |
-| RDoc (`--all`) | 343 elementos documentáveis, nenhum sem documentação |
+| Pontuação RubyCritic de `app` | 93,17 |
+| Cobertura de linhas (SimpleCov) | 99,10%, com todos os controllers e models acima de 90% (o menor é `CadastrosController`, com 91,67%) |
+| RDoc (`--all`) | 358 elementos documentáveis, nenhum sem documentação |
 
-O enunciado mede o ABC pelo RubyCritic, que calcula a pontuação de cada método com o Flog; ela é um pouco maior que o ABC do RuboCop usado nas medições de cada frente. Na conferência final, dois métodos ainda passavam de 20 no Flog e foram refatorados, junto com um método próximo do limite:
+O enunciado mede o ABC pelo RubyCritic, que calcula a pontuação de cada método com o Flog; ela é um pouco maior que o ABC do RuboCop usado nas medições de cada frente. Na conferência final, todos os métodos com Flog a partir de 17 foram refatorados: os que passavam de 20 e também os próximos do limite, como pede o enunciado.
 
 | Método | Flog antes | Flog depois |
 | --- | ---: | ---: |
 | `NotificarResultadosFastpass.executar` | 22,7 | abaixo de 17 |
 | `InscricoesFastpassController#create` | 22,7 | abaixo de 17 |
 | `SolicitarRecarga#executar` | 18,9 | abaixo de 17 |
+| `User#identificadores_nao_pertencem_a_outra_conta` | 18,3 | abaixo de 17 |
+| `ConfirmarResultadoFastpass.registrar_resultado` | 18,0 | abaixo de 17 |
+| `SessoesEstudantesController#create` | 17,9 | 16,9 |
+| `CardapioSemanal.para` | 17,8 | abaixo de 17 |
+| `DadosDoCartao#luhn_valido?` | 17,7 | abaixo de 17 |
+| `DadosDoCartao#digitos_cpf_validos?` | 17,5 | abaixo de 17 |
+| `InscricaoFastpass#estudante_e_faixa_do_turno` | 17,5 | abaixo de 17 |
+| `GerarPdfRelatorioOperacao.cabecalho` | 17,5 | abaixo de 17 |
+| `ConsultarRelatorioGlobalAcessos#agrupado` | 17,4 | abaixo de 17 |
+| `RecargasController#create` | 17,3 | abaixo de 17 |
+| `ValorDaRecarga.converter` | 17,2 | abaixo de 17 |
+| `GerarPdfRelatorioOperacao.resumo` | 17,0 | abaixo de 17 |
 
-Nessa etapa também foram documentadas as classes base do Rails e três constantes, e `portal_publico.feature` passou a separar o caminho feliz do triste.
+Nessa etapa também foram documentadas as classes base do Rails e três constantes, e `portal_publico.feature` passou a separar o caminho feliz do triste. Mensagens, validações e gravações no banco continuaram iguais.
+
+As seções de cada frente mostram as medidas da branch de cada integrante no momento da refatoração; os números desta seção são os da versão final. A tabela por frente em [Cobertura de testes](#cobertura-de-testes) foi medida logo após a integração das cinco frentes (commit `d0d7f05`).
 
 ```bash
 bundle exec rspec
