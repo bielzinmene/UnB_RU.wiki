@@ -570,22 +570,34 @@ Gabriel usou o Claude (Claude Code) para integrar a branch, refatorar `Confirmar
 
 ## Versão integrada
 
-Resultado da branch `integrate/sprint-3` com as cinco frentes (commit `554c996`):
+Resultado da branch `sprint-3` com as cinco frentes (commit `9e4456e`, tag `Sprint_3`):
 
 | Medida | Resultado |
 | --- | --- |
 | RSpec completo | 238 exemplos, 0 falhas |
-| Cucumber completo | 165 cenários, 1131 passos, 0 falhas |
+| Cucumber completo | 166 cenários, 1133 passos, 0 falhas |
 | RuboCop | nenhuma ofensa |
-| Métodos com ABC ≥ 20 (RuboCop) | nenhum; o maior é 17,03 |
+| Maior pontuação por método no RubyCritic (Flog) | 18,3 — nenhum método com 20 ou mais |
+| Maior ABC por método (RuboCop `Metrics/AbcSize`) | 15,94 |
 | Métodos com complexidade ciclomática ≥ 10 | nenhum |
-| Pontuação RubyCritic de `app` | 93,12 |
-| Cobertura de linhas | 98,98%, com todos os controllers e models acima de 90% |
+| Pontuação RubyCritic de `app` | 93,11 |
+| Cobertura de linhas (SimpleCov) | 98,99%, com todos os controllers e models acima de 90% (o menor é `CadastrosController`, com 91,67%) |
+| RDoc (`--all`) | 343 elementos documentáveis, nenhum sem documentação |
+
+O enunciado mede o ABC pelo RubyCritic, que calcula a pontuação de cada método com o Flog; ela é um pouco maior que o ABC do RuboCop usado nas medições de cada frente. Na conferência final, dois métodos ainda passavam de 20 no Flog e foram refatorados, junto com um método próximo do limite:
+
+| Método | Flog antes | Flog depois |
+| --- | ---: | ---: |
+| `NotificarResultadosFastpass.executar` | 22,7 | abaixo de 17 |
+| `InscricoesFastpassController#create` | 22,7 | abaixo de 17 |
+| `SolicitarRecarga#executar` | 18,9 | abaixo de 17 |
+
+Nessa etapa também foram documentadas as classes base do Rails e três constantes, e `portal_publico.feature` passou a separar o caminho feliz do triste.
 
 ```bash
 bundle exec rspec
 bundle exec cucumber --publish-quiet
 bundle exec rubocop
 bundle exec rubycritic app --no-browser
-bundle exec rdoc --all app
+bundle exec rdoc --all -C app
 ```
