@@ -488,6 +488,8 @@ O critério da Sprint 3 é **mais de 90% em cada controller e model**, e não ap
 
 ## Pessoa 5 — Ian: FastPass do estudante
 
+A refatoração inicial desta frente foi feita por Ian na branch `refactor/fast-pass`. Na integração da Sprint 3, Gabriel Menezes de Araújo completou a frente com o Claude (Claude Code), como descrito em [Integração na Sprint 3](#integração-na-sprint-3).
+
 ### Escopo e fluxo
 
 Esta parte cobre a consulta ao extrato de recargas e ao histórico de refeições, a validação na catraca comum e a refatoração do FastPass do estudante.
@@ -539,6 +541,8 @@ O RSpec completo passou com **113 exemplos e zero falhas**. O RubyCritic conclui
 ### Uso de IA
 
 Ian usou o ChatGPT/Codex como apoio na revisão dos cenários e na verificação dos testes e das métricas.
+
+Gabriel completou esta frente com o Claude (Claude Code): integrou a branch de Ian, refatorou `ConfirmarResultadoFastpass`, restaurou o tratamento de notificação concorrente, escreveu os testes e o RDoc e atualizou esta seção. Cada etapa foi revisada e aprovada antes do commit, e os resultados foram conferidos com RSpec, Cucumber, RuboCop, RubyCritic, SimpleCov e RDoc.
 
 ### Integração na Sprint 3
 
