@@ -20,7 +20,7 @@
 
 ## Restaurantes e relatório global — #8 e #9
 
-**Implementação: Danilo.** O administrador gerencia restaurantes e catracas e consulta os acessos com filtros. As operações administrativas não são abertas a estudantes. Implementei o cadastro e a associação de restaurantes e pontos de acesso (catracas), exigindo que todo restaurante tenha ao menos uma catraca vinculada e impedindo IDs duplicados ou fora da faixa permitida. Desenvolvi a consulta global de acessos e bloqueios com filtros combináveis por data, turno, campus, ponto de acesso, status e matrícula. Todas as rotas e ações administrativas são restritas a usuários com perfil de administrador, bloqueando estudantes e operadores comuns.
+**Implementação: Danilo.** O administrador gerencia restaurantes e catracas e consulta os acessos com filtros. As operações administrativas não são abertas a estudantes. Implementei o cadastro e a associação de restaurantes e pontos de acesso (catracas), exigindo que todo restaurante tenha ao menos uma catraca vinculada e impedindo IDs duplicados ou fora da faixa permitida. Desenvolvi a consulta global de acessos e bloqueios, com filtros combináveis pelo nome do restaurante e da catraca e agrupamento por restaurante ou por catraca. Todas as rotas e ações administrativas são restritas a usuários com perfil de administrador, bloqueando estudantes e operadores comuns.
 
 ## PDF da operação — #12
 
